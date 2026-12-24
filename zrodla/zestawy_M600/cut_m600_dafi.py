@@ -34,6 +34,11 @@ p=[(232,97),(270,94),(309,99),(311,154),(330,160),(342,131),(368,128),(394,140),
 poly(e,[(x*u,y*u) for x,y in p],'dafi/wklad.png')
 i=cv2.imread('dafi/wklad.png',cv2.IMREAD_UNCHANGED);m=np.zeros(i.shape[:2],np.uint8);cx,cy=int(368*u-405),int(161*u-269)
 q=((i[...,:3].min(2)>200)*255).astype(np.uint8);m[cy-95:cy+95,cx-95:cx+95]=q[cy-95:cy+95,cx-95:cx+95];n,l,_,_=cv2.connectedComponentsWithStats(m);h=cv2.dilate(((l==l[cy,cx])*255).astype(np.uint8),np.ones((5,5),np.uint8))
+# białe resztki poza obrysem: tylko ramiona (y<250) i dół (y>800) w skali 900
+z=((i[...,:3].min(2)>243)&(i[...,3]>8)).astype(np.uint8);H=np.arange(z.shape[0]);z[(H>250*u-269)&(H<790*u-269)]=0
+edge=cv2.dilate((i[...,3]<=8).astype(np.uint8),np.ones((5,5),np.uint8));edge[0]=edge[-1]=1;edge[:,0]=edge[:,-1]=1
+n2,l2,_,_=cv2.connectedComponentsWithStats(z);ids=np.unique(l2[(edge>0)&(z>0)]);rm=np.isin(l2,ids[ids>0]);rm=cv2.dilate((rm*255).astype(np.uint8),np.ones((9,9),np.uint8))
+i[...,3]=np.minimum(i[...,3],255-cv2.GaussianBlur(rm,(0,0),1.5))
 i[...,3]=np.minimum(i[...,3],255-cv2.GaussianBlur(h,(0,0),1.5));cv2.imwrite('dafi/wklad.png',i)
 C=Image.new('RGB',(2400,900),(150,170,200));X=10
 for n in('m600/m600_cut','m600/m600_body','dafi/filtr','dafi/led','dafi/timestrip','dafi/wklad'):
