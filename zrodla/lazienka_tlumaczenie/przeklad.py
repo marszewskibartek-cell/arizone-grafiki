@@ -32,6 +32,7 @@ def rozmiar(l,popraw,ptak):
         return s,min(max((l[3]-l[1]-font(s,w).getlength(t2))/max(1,len(t2)-1),2),6),w
     return (l[3]-l[1]+2)/font(100,w).getlength(t2)*100,0,w
 DOD=[]
+MASSE={'Bad_Waschtisch_Wand_GERT_Chrom','Bad_Waschtisch_Wand_GERT_Gold_glaenzend','Bad_Waschtisch_Wand_GERT_Schwarz_matt','Bad_Waschtisch_WATERFALL_niedrig_Gold_gebuerstet'}
 def czysc(im,X0,Y0,X1,Y1):
     X0=max(0,X0);c=im[Y0:Y1,X0:X1];tlo=cv2.medianBlur(c,min(2*(min(c.shape[:2])//2)-1,71));d=np.abs(c.astype(int)-tlo.astype(int)).sum(2)
     prog=max(26,min(90,4.5*float(np.percentile(d,55))));r0=(d>max(60,prog)).astype('uint8');bl=cv2.dilate(r0,np.ones((9,9)))
@@ -102,7 +103,7 @@ def plansza(p,P,tl,popraw):
             tt5=TIT.get((seria(p),nr))
             if tt5 and tl(tt5):
                 Z=[z for z in Z if z['y0']>175];cv2.rectangle(im,(80,92),(1900,176),bg,-1);TN=tl(tt5)
-    if '_galeria_02' in p:
+    if '_galeria_02' in p or '_galeria_03' in p:
         Z=[z for z in Z if z['y0']>235];bg=im[60,60].tolist();cv2.rectangle(im,(200,96),(1800,218),bg,-1)
     if '_galeria_01' in p:
         tt=(tl(NAG[seria(p)]['t'][0]) if seria(p) in NAG else None) or next((z['n'] for z in Z if z['y0']<300 and z['s']>50),None) ;Z=[z for z in Z if z['y0']>300];bg=im[60,60].tolist();cv2.rectangle(im,(60,96),(1940,292),bg,-1)
@@ -164,7 +165,7 @@ def plansza(p,P,tl,popraw):
     if EY:rys(D,100,79,EY,font(30,700),KOLOR['N'],4.6)
     for a,y,ss,w,kk,tr in DOD:
         f=font(ss,w);rys(D,100-f.getbbox(a[0],anchor='ls')[0],y,a,f,KOLOR[kk],tr)
-    if '_galeria_02' in p:D.text((W/2,189),tl('Lieferumfang'),font=font(82,700),fill=KOLOR['N'],anchor='ms')
+    if '_galeria_02' in p or '_galeria_03' in p:D.text((W/2,189),tl('Maße' if '_galeria_03' in p or baza(p) in MASSE else 'Lieferumfang'),font=font(82,700),fill=KOLOR['N'],anchor='ms')
     if '_galeria_01' in p:
         t=tl(KL).upper();f=font(34,700);rys(D,W/2-szer(t,f,6)/2,144,t,f,KOLOR['N'],6)
         if not tt:brak.append('TYTUŁ')
